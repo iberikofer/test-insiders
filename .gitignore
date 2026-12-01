@@ -11,4 +11,5 @@ prisma/*.db-journal
 *.db-journal
 .DS_Store
 Thumbs.db
-
+*.tsbuildinfo
+next-env.d.ts

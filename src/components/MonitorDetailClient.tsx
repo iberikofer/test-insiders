@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { formatUtcDateTime, formatUtcTime } from "@/lib/format-date";
 import type { CheckRunDto, MonitorDetailDto } from "@/services/monitor-service";
 import { ConfirmDeleteDialog } from "./ConfirmDeleteDialog";
 import { MonitorFormDialog } from "./MonitorFormDialog";
@@ -268,7 +269,7 @@ export function MonitorDetailClient({ initialMonitor }: MonitorDetailClientProps
                     </span>
                   </div>
                   <p className="text-xs text-slate-400">
-                    Checked {new Date(selectedRun.checkedAt).toLocaleString()}
+                    Checked {formatUtcDateTime(selectedRun.checkedAt)}
                   </p>
                 </div>
 
@@ -358,7 +359,7 @@ export function MonitorDetailClient({ initialMonitor }: MonitorDetailClientProps
                           </span>
                         </div>
                         <span className="text-slate-400">
-                          {new Date(run.checkedAt).toLocaleTimeString()}
+                          {formatUtcTime(run.checkedAt)}
                         </span>
                       </button>
                     </li>
@@ -385,7 +386,7 @@ export function MonitorDetailClient({ initialMonitor }: MonitorDetailClientProps
           {monitor.activeBaseline ? (
             <div className="space-y-2">
               <p className="text-xs text-slate-400">
-                Captured {new Date(monitor.activeBaseline.createdAt).toLocaleString()} •{" "}
+                Captured {formatUtcDateTime(monitor.activeBaseline.createdAt)} •{" "}
                 {monitor.baselines.length} total baseline version(s)
               </p>
               <SchemaTree schema={monitor.activeBaseline.schema} />

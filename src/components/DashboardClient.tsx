@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useId, useState } from "react";
+import { formatUtcDateTime } from "@/lib/format-date";
 import type { MonitorSummaryDto } from "@/services/monitor-service";
 import { MonitorFormDialog } from "./MonitorFormDialog";
 import { StatusBadge } from "./StatusBadge";
@@ -9,11 +10,6 @@ import { StatusBadge } from "./StatusBadge";
 interface DashboardClientProps {
   initialMonitors: MonitorSummaryDto[];
   initialDemoVersion: "v1" | "v2" | "v3";
-}
-
-function formatDate(iso: string | null): string {
-  if (!iso) return "Never";
-  return new Date(iso).toLocaleString();
 }
 
 export function DashboardClient({
@@ -59,6 +55,18 @@ export function DashboardClient({
     setCreatingDemo(true);
     setErrorMessage(null);
     try {
+      // Ensure the built-in demo target starts at v1 before capturing the initial baseline
+      const resetRes = await fetch("/api/demo-target", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ version: "v1" }),
+      });
+      if (!resetRes.ok) {
+        setErrorMessage("Failed to reset demo target to v1.");
+        return;
+      }
+      setDemoVersion("v1");
+
       const origin = window.location.origin;
       const createRes = await fetch("/api/monitors", {
         method: "POST",
@@ -184,9 +192,10 @@ export function DashboardClient({
             <button
               key={ver}
               type="button"
+              disabled={creatingDemo}
               aria-pressed={demoVersion === ver}
               onClick={() => handleDemoVersionSwitch(ver)}
-              className={`min-h-9 rounded-md border px-3 py-1 text-xs font-mono font-semibold transition ${
+              className={`min-h-9 rounded-md border px-3 py-1 text-xs font-mono font-semibold transition disabled:opacity-50 ${
                 demoVersion === ver
                   ? "border-sky-400 bg-sky-500/20 text-sky-200"
                   : "border-slate-700 bg-slate-950 text-slate-400 hover:text-slate-200"
@@ -286,7 +295,7 @@ export function DashboardClient({
                     <StatusBadge status={monitor.latestStatus} />
                   </td>
                   <td data-label="Last Checked" className="px-4 py-3.5 text-xs text-slate-400">
-                    {formatDate(monitor.lastCheckedAt)}
+                    {formatUtcDateTime(monitor.lastCheckedAt)}
                   </td>
                   <td data-label="Actions" className="px-4 py-3.5 text-right">
                     <div className="inline-flex items-center gap-2">
