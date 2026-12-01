@@ -1,5 +1,7 @@
 # 2. Software Requirements Specification (SRS) — API Contract Drift Checker
 
+> **Purpose:** Defines *what* must be built in Iteration 1 and *why*, serving as the contract for implementation, code generation, and acceptance testing.
+
 ## 1. Goals & Actors
 
 **Product Goals:**
@@ -18,7 +20,7 @@
 
 ### Monitors & Baselines
 - **FR-1:** Create a monitor with `name` (1–100 chars), `url` (`http`/`https`), `method` (`GET` | `POST`), optional `headers` map, and optional JSON `requestBody` (only for `POST`).
-- **FR-2:** List all monitors with active baseline version, latest check status, and last checked time; view full detail for any monitor.
+- **FR-2:** List all monitors with active baseline version, latest check status (`NO_BASELINE`, `BASELINE_READY`, `MATCH`, `NON_BREAKING_DRIFT`, `BREAKING_DRIFT`, `WARNING`, `ERROR`), and last checked time; view full detail for any monitor.
 - **FR-3:** Update monitor configuration and delete a monitor (cascading baselines and checks).
 - **FR-4:** Capture initial baseline (`version = 1`): fetch target URL, verify valid JSON, infer schema, and set as active baseline.
 - **FR-5:** Promote a check run's inferred schema to a new active baseline (`version = previous + 1`), keeping older versions for history.
@@ -144,7 +146,8 @@ erDiagram
 | `POST /api/monitors/:id/baseline` | Fetch target & save baseline | `201 SchemaBaseline` |
 | `POST /api/monitors/:id/check` | Run drift check (`400` if no baseline) | `201 CheckRunWithDiffs` |
 | `POST /api/monitors/:id/promote` | Promote `{ checkRunId }` to new baseline | `201 SchemaBaseline` |
-| `GET /api/demo-target` | Demo JSON endpoint (`?version=v1\|v2\|v3`) | `200 JSON` |
+| `GET /api/demo-target` | Demo JSON endpoint (`?version=v1\|v2\|v3` or active demo state) | `200 JSON` |
+| `POST /api/demo-target` | Switch active built-in demo payload (`{ version: "v1"\|"v2"\|"v3" }`) | `200 { version }` |
 
 Errors use `{ "error": { "code": "...", "message": "..." } }`.
 

@@ -1,5 +1,7 @@
 # 1. Problem Definition — API Contract Drift Checker
 
+> **Purpose:** Defines the core problem, target users, product value, and the intentional scope boundaries for Iteration 1.
+
 ## Overview
 
 A lightweight developer tool for detecting unintended structural changes ("drift") in JSON REST API responses between versions or environments, before those changes break client applications.
