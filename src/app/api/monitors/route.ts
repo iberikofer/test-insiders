@@ -2,10 +2,15 @@ import { NextResponse } from "next/server";
 import { toErrorResponse } from "@/lib/errors";
 import { createMonitor, listMonitors } from "@/services/monitor-service";
 
+export const dynamic = "force-dynamic";
+
 export async function GET(): Promise<NextResponse> {
   try {
     const monitors = await listMonitors();
-    return NextResponse.json({ monitors });
+    return NextResponse.json(
+      { monitors },
+      { headers: { "Cache-Control": "no-store" } },
+    );
   } catch (error) {
     return toErrorResponse(error);
   }

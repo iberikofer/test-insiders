@@ -10,6 +10,8 @@ interface RouteContext {
   params: Promise<{ id: string }>;
 }
 
+export const dynamic = "force-dynamic";
+
 export async function GET(
   _request: Request,
   context: RouteContext,
@@ -17,7 +19,10 @@ export async function GET(
   try {
     const { id } = await context.params;
     const monitor = await getMonitorDetail(id);
-    return NextResponse.json({ monitor });
+    return NextResponse.json(
+      { monitor },
+      { headers: { "Cache-Control": "no-store" } },
+    );
   } catch (error) {
     return toErrorResponse(error);
   }

@@ -31,7 +31,9 @@ export function MonitorDetailClient({ initialMonitor }: MonitorDetailClientProps
     monitor.checkRuns[0];
 
   async function refreshDetail(selectFirstRun = false) {
-    const res = await fetch(`/api/monitors/${monitor.id}`);
+    const res = await fetch(`/api/monitors/${monitor.id}`, {
+      cache: "no-store",
+    });
     if (res.ok) {
       const data = (await res.json()) as { monitor: MonitorDetailDto };
       setMonitor(data.monitor);

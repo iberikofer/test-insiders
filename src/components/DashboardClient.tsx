@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useId, useState } from "react";
+import { useRouter } from "next/navigation";
+import { useEffect, useId, useState } from "react";
 import { formatUtcDateTime } from "@/lib/format-date";
 import type { MonitorSummaryDto } from "@/services/monitor-service";
 import { MonitorFormDialog } from "./MonitorFormDialog";
@@ -16,6 +17,7 @@ export function DashboardClient({
   initialMonitors,
   initialDemoVersion,
 }: DashboardClientProps) {
+  const router = useRouter();
   const [monitors, setMonitors] = useState<MonitorSummaryDto[]>(initialMonitors);
   const [demoVersion, setDemoVersion] = useState<"v1" | "v2" | "v3">(
     initialDemoVersion,
@@ -28,12 +30,19 @@ export function DashboardClient({
 
   const tableCaptionId = useId();
 
+  useEffect(() => {
+    setMonitors(initialMonitors);
+  }, [initialMonitors]);
+
   async function refreshMonitors() {
-    const res = await fetch("/api/monitors");
-    if (res.ok) {
-      const data = (await res.json()) as { monitors: MonitorSummaryDto[] };
-      setMonitors(data.monitors);
+    const res = await fetch("/api/monitors", { cache: "no-store" });
+    if (!res.ok) {
+      setErrorMessage("Failed to refresh monitors list.");
+      return;
     }
+    const data = (await res.json()) as { monitors: MonitorSummaryDto[] };
+    setMonitors(data.monitors);
+    router.refresh();
   }
 
   async function handleDemoVersionSwitch(version: "v1" | "v2" | "v3") {
@@ -86,18 +95,24 @@ export function DashboardClient({
         return;
       }
 
-      const baselineRes = await fetch(
-        `/api/monitors/${createData.monitor.id}/baseline`,
-        { method: "POST" },
-      );
-      if (!baselineRes.ok) {
-        setErrorMessage("Created monitor, but failed to capture initial baseline.");
-      } else {
-        setStatusMessage(
-          'Demo monitor created and Baseline v1 captured. Switch Demo Target to v2 and click "Run Check" to observe breaking drift.',
+      // Optimistically show the newly created monitor even if baseline capture fails
+      setMonitors((prev) => [createData.monitor!, ...prev]);
+
+      try {
+        const baselineRes = await fetch(
+          `/api/monitors/${createData.monitor.id}/baseline`,
+          { method: "POST" },
         );
+        if (!baselineRes.ok) {
+          setErrorMessage("Created monitor, but failed to capture initial baseline.");
+        } else {
+          setStatusMessage(
+            'Demo monitor created and Baseline v1 captured. Switch Demo Target to v2 and click "Run Check" to observe breaking drift.',
+          );
+        }
+      } finally {
+        await refreshMonitors();
       }
-      await refreshMonitors();
     } catch {
       setErrorMessage("Network error while creating demo monitor.");
     } finally {
