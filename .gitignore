@@ -1,0 +1,14 @@
+node_modules/
+.next/
+out/
+dist/
+coverage/
+.env
+.env.local
+prisma/*.db
+prisma/*.db-journal
+*.db
+*.db-journal
+.DS_Store
+Thumbs.db
+

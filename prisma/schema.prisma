@@ -1,0 +1,62 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Monitor {
+  id               String           @id @default(cuid())
+  name             String
+  url              String
+  method           String           @default("GET")
+  headersJson      String           @default("{}")
+  requestBody      String?
+  activeBaselineId String?
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
+  baselines        SchemaBaseline[]
+  checkRuns        CheckRun[]
+}
+
+model SchemaBaseline {
+  id         String     @id @default(cuid())
+  monitorId  String
+  version    Int
+  schemaJson String
+  createdAt  DateTime   @default(now())
+  monitor    Monitor    @relation(fields: [monitorId], references: [id], onDelete: Cascade)
+  checkRuns  CheckRun[]
+
+  @@unique([monitorId, version])
+}
+
+model CheckRun {
+  id                 String         @id @default(cuid())
+  monitorId          String
+  baselineId         String
+  status             String
+  httpStatus         Int?
+  durationMs         Int
+  errorMessage       String?
+  inferredSchemaJson String?
+  checkedAt          DateTime       @default(now())
+  monitor            Monitor        @relation(fields: [monitorId], references: [id], onDelete: Cascade)
+  baseline           SchemaBaseline @relation(fields: [baselineId], references: [id], onDelete: Cascade)
+  driftItems         DriftItem[]
+}
+
+model DriftItem {
+  id           String   @id @default(cuid())
+  checkRunId   String
+  path         String
+  changeType   String
+  severity     String
+  expectedType String
+  actualType   String
+  message      String
+  checkRun     CheckRun @relation(fields: [checkRunId], references: [id], onDelete: Cascade)
+}
+
