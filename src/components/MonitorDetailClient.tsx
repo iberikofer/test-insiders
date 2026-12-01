@@ -30,6 +30,13 @@ export function MonitorDetailClient({ initialMonitor }: MonitorDetailClientProps
     monitor.checkRuns.find((run) => run.id === selectedRunId) ??
     monitor.checkRuns[0];
 
+  const matchesActiveBaseline = Boolean(
+    selectedRun?.inferredSchema &&
+      monitor.activeBaseline &&
+      JSON.stringify(selectedRun.inferredSchema) ===
+        JSON.stringify(monitor.activeBaseline.schema),
+  );
+
   async function refreshDetail(selectFirstRun = false) {
     const res = await fetch(`/api/monitors/${monitor.id}`, {
       cache: "no-store",
@@ -277,7 +284,12 @@ export function MonitorDetailClient({ initialMonitor }: MonitorDetailClientProps
 
                 {selectedRun.inferredSchema &&
                   selectedRun.status !== "MATCH" &&
-                  selectedRun.status !== "ERROR" && (
+                  selectedRun.status !== "ERROR" &&
+                  (matchesActiveBaseline ? (
+                    <span className="rounded-md border border-emerald-500/30 bg-emerald-950/40 px-2.5 py-1 text-xs font-medium text-emerald-300">
+                      Matches active Baseline v{monitor.activeBaseline?.version}
+                    </span>
+                  ) : (
                     <button
                       type="button"
                       disabled={busyAction !== null}
@@ -288,7 +300,7 @@ export function MonitorDetailClient({ initialMonitor }: MonitorDetailClientProps
                         ? "Promoting..."
                         : "Accept as New Baseline"}
                     </button>
-                  )}
+                  ))}
               </div>
 
               {selectedRun.errorMessage && (

@@ -26,6 +26,7 @@ Real implementation and hands-on UI testing uncovered several gaps that fed back
 3. **Version Naming Confusion (`Demo v1–v3` vs. `Baseline v1–vN`):** Manual testing highlighted cognitive overlap between the 3 demo payload presets (`v1/v2/v3`) and the monitor's sequential baseline snapshot counter (`v1`, `v2`, `v3`, ...). For example, promoting a check run created from Demo `v2` produces Monitor Baseline `v3`, which does not correspond to Demo `v3`.
 4. **SSR / Client Date Hydration Mismatch:** Using `.toLocaleString()` caused React hydration warnings between server UTC/locale and client browser formatting; replaced with deterministic UTC formatters (`src/lib/format-date.ts`).
 5. **Derived `BASELINE_READY` Status & Next.js 15.5 Dev Fix:** Added `BASELINE_READY` for monitors that have a baseline but no check runs yet, and disabled `experimental.devtoolSegmentExplorer` in `next.config.ts` to avoid a Next.js 15.5 Windows dev-mode client manifest error.
+6. **Duplicate Promote Prevention & Extension Hydration Guard:** Manual UI testing showed that **Accept as New Baseline** remained clickable even after that check run's schema became the active baseline (allowing repeated `v3 → v4 → v5` bumps), and browser extensions like Grammarly injected attributes on `<body>`. Replaced the button with a `Matches active Baseline` badge once schemas match, and added `suppressHydrationWarning` to `<body>`.
 
 ---
 
